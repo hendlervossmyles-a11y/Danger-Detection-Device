@@ -1,0 +1,59 @@
+// Pin Definitions
+const int BUTTON_PIN = 2; 
+const int GREEN_LED  = 4; 
+const int HeartBeat_PIN    = 5; 
+const int BUZZER_PIN = 6; 
+const int RED_LED    = 7; 
+
+// Watchdog Timer Settings
+const unsigned long INTERVAL_MS = 500; // 500 Milliseconds
+unsigned long lastPulseTime = 0;
+bool pinState = false;
+
+void setup() {
+  pinMode(BUTTON_PIN, INPUT);
+  pinMode(GREEN_LED, OUTPUT);
+  pinMode(RED_LED, OUTPUT);
+  pinMode(BUZZER_PIN, OUTPUT);
+  pinMode(WDT_PIN, OUTPUT);
+
+  // Start with normal operation
+  digitalWrite(GREEN_LED, HIGH);
+  digitalWrite(RED_LED, LOW);
+  digitalWrite(BUZZER_PIN, LOW);
+
+  
+
+  Serial.begin(9600);
+  Serial.println("System boot");
+}
+
+void loop() {
+  // 1. Check if the "Danger" button is pressed
+  if (digitalRead(BUTTON_PIN) == HIGH) {
+    freeze("Button triggered");
+  }
+
+  // 2. Send watchdog heartbeat pulse
+  unsigned long now = millis();
+  if (now - lastPulseTime >= INTERVAL_MS) {
+    lastPulseTime = now;
+    pinState = !pinState;            // Toggle HIGH -> LOW -> HIGH
+    digitalWrite(WDT_PIN, pinState);
+  }
+
+ 
+}
+
+void freeze(const char* reason) {
+  digitalWrite(GREEN_LED, LOW);  // Kill the normal process light
+  digitalWrite(RED_LED, HIGH);   // Lock the Red error light ON
+  digitalWrite(BUZZER_PIN, HIGH); // Start buzzer
+
+  Serial.print("FREEZE: ");
+  Serial.println(reason);
+
+  while (true) {
+    // Do nothing forever
+  }
+}
